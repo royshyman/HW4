@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -63,9 +64,11 @@ public class StarfleetManager {
 	 * Returns the total annual maintenance cost of the fleet (which is the sum of maintenance costs of all the fleet's ships)
 	 */
 	public static int getTotalMaintenanceCost (Collection<Spaceship> fleet) {
-		// TODO (Question 6): implement
-		return 0;
-
+		int total = 0;
+		for (Spaceship s : fleet){
+			total += s.getAnnualMaintenanceCost();
+		}
+		return total;
 	}
 
 
@@ -73,9 +76,15 @@ public class StarfleetManager {
 	 * Returns a set containing the names of all the fleet's weapons installed on any ship
 	 */
 	public static Set<String> getFleetWeaponNames(Collection<Spaceship> fleet) {
-		// TODO (Question 7): implement
-		return null;
-
+		Set<String> weaponTypes = new HashSet<>();
+		for (Spaceship s : fleet){
+			if (s instanceof myAbstractBattleShip){
+				List<Weapon> weapons = ((myAbstractBattleShip)s).getWeapon();
+				for (Weapon w : weapons)
+					weaponTypes.add(w.getName());
+			}
+		}
+		return weaponTypes;
 	}
 
 	/*
@@ -114,8 +123,17 @@ public class StarfleetManager {
 	 * Ships that have no officers are ignored.
 	 */
 	public static Map<Officer, Spaceship> getHighestRankingOfficerPerShip(Collection<Spaceship> fleet) {
-		// TODO (Question 8): implement
-		return null;
+		Map<Officer,Spaceship> map = new HashMap<>();
+		for (Spaceship s : fleet){
+			List<Officer> officers = new ArrayList<>();
+			for (CrewMember c : s.getCrewMembers())
+				if (c instanceof Officer)
+					officers.add((Officer)c);
+			if (!officers.isEmpty()){
+				map.put(Collections.max(officers, Comparator.comparing(Officer::getRank)), s);
+			}
+		}
+		return map;
 
 	}
 
@@ -126,8 +144,26 @@ public class StarfleetManager {
 	 * number of occurrences are sorted ascendingly by rank. Ranks that no officer has are not included.
 	 */
 	public static List<Map.Entry<OfficerRank, Integer>> getOfficerRanksSortedByPopularity(Collection<Spaceship> fleet) {
-		// TODO (Question 9): implement
-		return null;
+		Map<OfficerRank,Integer> map = new HashMap<>();
+		for (Spaceship s : fleet){
+			for (CrewMember c : s.getCrewMembers()){
+				if(c instanceof Officer){
+					OfficerRank cRank = ((Officer)c).getRank();
+					if (map.containsKey(cRank))
+						map.put(cRank, map.get(cRank)+1);
+					else
+						map.put(cRank, 1);
+				}
+			}
+		}
+		List<Map.Entry<OfficerRank,Integer>> lst = new ArrayList<>(map.entrySet());
+		lst.sort((e1,e2)->{
+			int cmp = Integer.compare(e1.getValue(), e2.getValue());
+			if (cmp != 0)
+				return cmp;
+			return e1.getKey().compareTo(e2.getKey());
+		});
+		return lst;
 	}
 
 }
