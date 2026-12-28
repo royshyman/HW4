@@ -21,20 +21,17 @@ public class StarfleetController {
 		this.view = view;
 
 		fleet.addListener(()->refresh());
-		refresh();
+		
 		
 		view.setCommissionCallback((form)->commission(form));
 		view.setDecommissionCallback((ship)->decommission(ship));
 		view.setReportCallback(()->report());
 
+		refresh();
+
 	}
 
-	// Shows the current state of the fleet in the view: the ships, and the status line
-	public void refresh() {
-		view.showShips(fleet.getShips());
-		String str = "Ships: "+fleet.getShips().size()+" | Crew members: "+StarfleetManager.getTotalNumberOfFleetCrewMembers(fleet.getShips())+" | Annual maintenance cost: "+StarfleetManager.getTotalMaintenanceCost(fleet.getShips());
-		view.showStatus(str);
-	}
+	
 
 
 	// The user filled the "Commission Ship" form
@@ -60,5 +57,12 @@ public class StarfleetController {
 	// The user asked for the official fleet report
 	public void report() {
 		view.showReport(StarfleetReport.create(fleet.getShips()));
+	}
+
+	// Shows the current state of the fleet in the view: the ships, and the status line
+	public void refresh() {
+		view.showShips(fleet.getShips());
+		String str = "Ships: "+fleet.getShips().size()+" | Crew members: "+StarfleetManager.getTotalNumberOfFleetCrewMembers(fleet.getShips())+" | Annual maintenance cost: "+StarfleetManager.getTotalMaintenanceCost(fleet.getShips());
+		view.showStatus(str);
 	}
 }

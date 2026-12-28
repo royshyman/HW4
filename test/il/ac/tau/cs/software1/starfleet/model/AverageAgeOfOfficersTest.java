@@ -49,7 +49,7 @@ class AverageAgeOfOfficersTest {
         assertEquals(36.0f, StarfleetManager.getAverageAgeOfFleetOfficers(fleet));
     }
 
-    
+   @Test 
     void q10_averageThatIsNotAWholeNumber() {
         List<Spaceship> fleet = new ArrayList<>();
         fleet.add(shipWithCrew("USS Lantree",
